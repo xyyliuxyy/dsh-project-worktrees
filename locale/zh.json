@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "项目 worktree",
+    "description": "从多工程共享分支 worktree 组合项目，提供宽屏主工作台、分支工作区占用视图、受控同步推送以及外部 DSH 插件与技能软协同。",
+    "detail": "docs/DETAIL.zh.md"
+  }
+}

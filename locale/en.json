@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Project worktrees",
+    "description": "Compose projects from shared git worktree branches across repositories with a wide-screen workbench, branch worktree occupancy tracking, guarded sync/push, and soft DSH plugin/skill routing.",
+    "detail": "docs/DETAIL.md"
+  }
+}
