@@ -9,6 +9,7 @@ window.__ModuleLoader__.load({
 
     const en = {
       panel: 'Projects',
+      linkedRequirement: 'Linked requirement',
       title: 'Project worktrees',
       intro: 'Compose multi-repository projects on shared branch worktrees with isolated project workspaces, guarded sync/push, and soft DSH plugin/skill routing.',
       navProjects: 'Projects',
@@ -251,6 +252,7 @@ window.__ModuleLoader__.load({
 
     const zh = {
       panel: '项目',
+      linkedRequirement: '关联需求',
       title: '项目 worktree',
       intro: '以共享分支 worktree 组合多工程 DSH 项目：每个工程的每个分支只建一份物理目录，每个项目拥有独立工作区、需求文档、记忆与插件协同配置。',
       navProjects: '项目总览',
@@ -1895,6 +1897,17 @@ window.__ModuleLoader__.load({
         }) : null)
     }
 
+    function SessionRequirement({ sessionId, t, openRequirement }) {
+      const { loading, value } = useApiRead('sessionRequirement', { sessionId }, 0, Boolean(sessionId))
+      if (loading || !value) return null
+      const label = `${t('linkedRequirement')} · ${value.requirementId} ${value.title}`
+      return h('button', {
+        type: 'button', title: label, className: 'pw-btn pw-btn-sm',
+        style: { maxWidth: 'min(22vw, 240px)', minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', display: 'block' },
+        onClick: () => openRequirement(value),
+      }, label)
+    }
+
     function apply(ctx) {
       const t = ctx.locale.bind(NS)
       ctx.effect(() => ctx.locale.register(NS, { en, zh }), 'project-worktrees: dictionaries')
@@ -1915,6 +1928,15 @@ window.__ModuleLoader__.load({
           createDirectory: (path, name) => ctx.uiWorkspace.createDirectory(path, name),
         }),
       }, ProjectsPage))
+      ctx.slots.inject('conversation.input.left', () => ctx.slots.register({
+        name: 'conversation.input.left', id: PANEL_ID, locale: NS, order: 100,
+        inject: () => ({
+          openRequirement: ({ projectId, requirementId }) => {
+            lastNavigation = { globalTab: 'projects', projectId, projectTab: 'requirements', requirementId, reqSubTab: 'doc:requirements' }
+            ctx.layout.selectPanel(PANEL_ID)
+          },
+        }),
+      }, SessionRequirement))
       ctx.slots.inject('sidebar.panellist', () => ctx.slots.register({
         name: 'sidebar.panellist',
         id: PANEL_ID,
@@ -1926,7 +1948,7 @@ window.__ModuleLoader__.load({
 
     return {
       name: 'project-worktrees',
-      inject: ['slots', 'locale', 'uiWorkspace'],
+      inject: ['slots', 'locale', 'uiWorkspace', 'layout'],
       apply,
     }
   },
