@@ -3,7 +3,7 @@ window.__ModuleLoader__.load({
   factory(require) {
     const React = require('react')
     const h = React.createElement
-    const { useState, useEffect, useRef, useCallback, useId, useMemo } = React
+    const { useState, useEffect, useRef, useCallback, useId } = React
     const PANEL_ID = 'project-worktrees'
     const NS = 'project-worktrees'
 
@@ -37,7 +37,14 @@ window.__ModuleLoader__.load({
       newProject: 'New project',
       editProject: 'Edit associations',
       deleteProject: 'Delete project',
-      deleteProjectConfirm: 'Delete project "{name}"? Only the project workspace directory and plugin metadata are removed. Underlying Git repositories, branches, and shared worktrees are NOT touched.',
+      deleteProjectConfirm: 'Delete project "{name}"? Workspace: {path}. Requirements: {count}. The workspace directory and plugin metadata will be removed. Historical sessions, Git repositories, branches, and shared worktrees are retained.',
+      deletionIncomplete: 'Deletion incomplete',
+      deletionStage: 'Failed or pending stage: {stage}',
+      deletionSessionsPreserved: 'Historical sessions are retained. Other project actions are unavailable until deletion completes.',
+      deletionRetry: 'Retry deletion',
+      deletionStageWorkspace: 'Workspace registration',
+      deletionStageDirectory: 'Project directory',
+      deletionStageMetadata: 'Project metadata',
       openWorkspace: 'Open workbench',
       projectWorkspace: 'Project workspace',
       workspaceNotReady: 'Workspace is not registered.',
@@ -102,6 +109,13 @@ window.__ModuleLoader__.load({
       conflictFiles: 'Conflict files',
       conflictInstructions: 'Ask an Agent in a project session to resolve conflicts, then call project_worktrees_continue. Confirm here after reviewing its report.',
       pendingInstructions: 'The Agent finished resolving conflicts. Review its report in chat, then click Confirm resolution to allow pushing.',
+      interruptedSyncInstructions: 'Only acknowledge after manually verifying complete recovery of Git state and data, with no Git operation or conflicts remaining. Preserve all stashes. Clearing this interruption does not sync the branch; pushing remains blocked until a successful sync.',
+      interruptedSyncConfirm: 'Have you manually inspected and recovered the Git state and data, and preserved all stashes? This clears the interruption only: the branch remains unsynced and cannot be pushed until successfully synced.',
+      acknowledgeInterruptedSync: 'Acknowledge manual recovery',
+      interruptedSyncPhase: 'Interrupted phase',
+      interruptedSyncStashOid: 'Stash OID',
+      interruptedSyncStashMessage: 'Stash message',
+      interruptedSyncUnknown: 'Unknown',
       sharedNote: 'Projects selecting the same branch share one physical worktree, uncommitted changes, and sync state.',
       logicalNote: 'Logical isolation: file tools are bounded to this project and its selected worktrees; shell reads remain outside this boundary.',
       requirements: 'Requirements',
@@ -258,6 +272,7 @@ window.__ModuleLoader__.load({
       editStopAgents: 'Stop all running Agents, background jobs, and active terminals in this project before saving.',
       editFailureHelp: 'Stop running tasks, or cancel and reopen if the project changed in another window.',
       mountPreviewLabel: 'Mount path preview',
+      mountPreviewLoading: 'Planning mount paths…',
       formError: 'Could not complete the action.',
     }
 
@@ -291,7 +306,14 @@ window.__ModuleLoader__.load({
       newProject: '新建项目',
       editProject: '编辑工程关联',
       deleteProject: '删除项目',
-      deleteProjectConfirm: '确认删除项目「{name}」？仅移除该项目的工作区目录、需求索引与插件元数据；底层 Git 仓库、分支及共享 worktree 文件不会被删除。',
+      deleteProjectConfirm: '确认删除项目「{name}」？工作区：{path}。需求数量：{count}。将移除工作区目录与插件元数据；历史会话、Git 仓库、分支及共享 worktree 均保留。',
+      deletionIncomplete: '删除未完成',
+      deletionStage: '失败或待完成阶段：{stage}',
+      deletionSessionsPreserved: '历史会话会保留。删除完成前不能执行其他项目操作。',
+      deletionRetry: '重试删除',
+      deletionStageWorkspace: '工作区注册',
+      deletionStageDirectory: '项目目录',
+      deletionStageMetadata: '项目元数据',
       openWorkspace: '进入工作台',
       projectWorkspace: '项目工作区',
       workspaceNotReady: '工作区尚未登记。',
@@ -356,6 +378,13 @@ window.__ModuleLoader__.load({
       conflictFiles: '冲突文件',
       conflictInstructions: '请在项目会话中让 Agent 解决冲突并调用 project_worktrees_continue，审阅报告后再在此确认。',
       pendingInstructions: 'Agent 已完成冲突解决。请核对会话报告后点击「确认解决」，确认后才允许推送。',
+      interruptedSyncInstructions: '仅在人工核验 Git 状态和数据已完整恢复、没有进行中的 Git 操作或冲突后才能确认；保留所有 stash。解除中断不等于同步完成，成功同步前仍不能推送。',
+      interruptedSyncConfirm: '是否已人工检查并恢复 Git 状态和数据，并保留所有 stash？此操作仅解除中断，分支仍未同步，成功同步前不能推送。',
+      acknowledgeInterruptedSync: '确认已人工恢复',
+      interruptedSyncPhase: '中断阶段',
+      interruptedSyncStashOid: 'Stash OID',
+      interruptedSyncStashMessage: 'Stash 信息',
+      interruptedSyncUnknown: '未知',
       sharedNote: '多个项目选用同一工程的同一分支时，物理 worktree、文件、未提交改动和同步状态完全共享。',
       logicalNote: '逻辑隔离：文件工具限制在本项目及所选 worktree 内；shell 读取不受此边界限制。',
       requirements: '需求列表',
@@ -512,6 +541,7 @@ window.__ModuleLoader__.load({
       editStopAgents: '保存前请确保本项目中没有运行中的 Agent、后台任务或活跃终端。',
       editFailureHelp: '如有运行中任务请先停止；若在其他窗口发生变更，请取消后重新打开编辑。',
       mountPreviewLabel: '挂载路径预览',
+      mountPreviewLoading: '正在规划挂载路径…',
       formError: '操作未完成。',
     }
 
@@ -866,21 +896,6 @@ window.__ModuleLoader__.load({
               }, multiple && selected.includes(item.name) ? '✓ ' : '', optionLabel ? optionLabel(item) : item.name)))) : null))
     }
 
-    function computeMountPreviews(selections, repos) {
-      const repoMap = new Map(repos.map(r => [r.id, r]))
-      const counts = new Map()
-      for (const row of selections) {
-        if (row.repoId) counts.set(row.repoId, (counts.get(row.repoId) ?? 0) + 1)
-      }
-      return selections.map(row => {
-        const repo = repoMap.get(row.repoId)
-        if (!repo || !row.branch) return ''
-        return (counts.get(row.repoId) ?? 0) > 1
-          ? `repos/${repo.name}--${encodeURIComponent(row.branch)}`
-          : `repos/${repo.name}`
-      })
-    }
-
     function ProjectDrawer({ t, repos, initialProject, onClose, onSaved, onBusy, externalBusy }) {
       const [name, setName] = useState(initialProject?.name ?? '')
       const [selections, setSelections] = useState(() => initialProject
@@ -890,6 +905,7 @@ window.__ModuleLoader__.load({
       const [busy, setBusy] = useState(false)
       const requests = useRef(new Map())
       const alive = useRef(true)
+      const [mountPlan, setMountPlan] = useState(null)
 
       useEffect(() => { alive.current = true; return () => { alive.current = false; requests.current.clear() } }, [])
       const update = (id, patch) => setSelections(prev => prev.map(row => row.id === id ? { ...row, ...patch } : row))
@@ -912,7 +928,25 @@ window.__ModuleLoader__.load({
         for (const row of selections) void loadBranches(row.id, row.repoId)
       }, [])
 
-      const mountPreviews = useMemo(() => computeMountPreviews(selections, repos), [selections, repos])
+      // Key only the input fields: branch-list loading updates must not restart planning.
+      const planKey = JSON.stringify(selections.map(({ repoId, branch }) => ({ repoId, branch })))
+      useEffect(() => {
+        let current = true
+        const rows = JSON.parse(planKey)
+        const chosen = rows.filter(row => row.repoId || row.branch)
+        if (!chosen.length || chosen.some(row => !row.repoId || !row.branch)) {
+          setMountPlan(null)
+          return () => { current = false }
+        }
+        setMountPlan(null)
+        callApi('planProjectMounts', { projectId: initialProject?.id ?? null, selections: chosen })
+          .then(value => { if (current) setMountPlan({ key: planKey, value }) })
+          .catch(caught => { if (current) setMountPlan({ key: planKey, error: message(caught) }) })
+        return () => { current = false }
+      }, [planKey, initialProject?.id])
+      const currentPlan = mountPlan?.key === planKey ? mountPlan : null
+      const planningReady = selections.some(row => row.repoId || row.branch) && selections.every(row => (!row.repoId && !row.branch) || (row.repoId && row.branch))
+      const mountPreviews = new Map((currentPlan?.value ?? []).map(item => [JSON.stringify([item.repoId, item.branch]), `repos/${item.mountName}`]))
 
       const submit = async event => {
         event.preventDefault()
@@ -953,7 +987,7 @@ window.__ModuleLoader__.load({
           h('div', { className: 'pw-row-between' },
             h('span', { className: 'pw-label' }, t('selections')),
             h('button', { type: 'button', className: 'pw-btn pw-btn-sm', disabled: busy || externalBusy || !repos.length, onClick: () => setSelections(prev => [...prev, newSelectionRow()]) }, `+ ${t('addSelection')}`)),
-          h('div', { className: 'pw-list' }, selections.map((row, idx) => {
+          h('div', { className: 'pw-list' }, selections.map(row => {
             const duplicate = row.repoId && row.branch && selections.some(other => other.id !== row.id && other.repoId === row.repoId && other.branch === row.branch)
             return h('div', { key: row.id, className: 'pw-card' },
               h('div', { className: 'pw-selection-row' },
@@ -972,15 +1006,17 @@ window.__ModuleLoader__.load({
                 h(BranchPicker, { key: row.repoId, t, row, disabled: busy || externalBusy || !row.repoId, onSelect: branch => update(row.id, { branch }) }),
                 h('button', { type: 'button', className: 'pw-btn pw-btn-sm', disabled: busy || externalBusy || selections.length <= 1, onClick: () => { requests.current.delete(row.id); setSelections(prev => prev.filter(item => item.id !== row.id)) } }, t('remove'))),
               h('div', { className: 'pw-row-between' },
-                mountPreviews[idx] ? h('span', { className: 'pw-code' }, `${t('mountPreviewLabel')}: ${mountPreviews[idx]}`) : h('span', null),
+                mountPreviews.has(JSON.stringify([row.repoId, row.branch])) ? h('span', { className: 'pw-code' }, `${t('mountPreviewLabel')}: ${mountPreviews.get(JSON.stringify([row.repoId, row.branch]))}`) : h('span', null),
                 row.repoId ? h('button', { type: 'button', className: 'pw-btn pw-btn-sm', disabled: busy || externalBusy || row.loading, onClick: () => void loadBranches(row.id, row.repoId, true) }, row.loading ? t('branchLoading') : t('refreshBranches')) : null),
               duplicate ? h('p', { className: 'pw-error-text' }, t('duplicateSelection')) : null,
               row.error ? h('p', { className: 'pw-error-text' }, row.error) : null)
           })),
+          currentPlan?.error ? h(AlertBox, { text: currentPlan.error }) : null,
+          !currentPlan && planningReady ? h('p', { className: 'pw-note' }, t('mountPreviewLoading')) : null,
           h(AlertBox, { text: error }),
           error && initialProject ? h('p', { className: 'pw-note' }, t('editFailureHelp')) : null,
           h('div', { className: 'pw-toolbar', style: { marginTop: 'auto', paddingTop: 12 } },
-            h('button', { type: 'submit', className: 'pw-btn pw-btn-primary', disabled: busy || externalBusy }, busy ? t('saving') : t(initialProject ? 'saveProject' : 'createProject')),
+            h('button', { type: 'submit', className: 'pw-btn pw-btn-primary', disabled: busy || externalBusy || (planningReady && !currentPlan?.value) }, busy ? t('saving') : t(initialProject ? 'saveProject' : 'createProject')),
             h('button', { type: 'button', className: 'pw-btn', disabled: busy, onClick: onClose }, t('cancel')))))
     }
 
@@ -1621,7 +1657,7 @@ window.__ModuleLoader__.load({
                 h('button', { type: 'button', className: 'pw-btn pw-btn-sm', disabled: blocked, onClick: () => openSession(item.id) }, t('openSessionBtn')))))) : null))
     }
 
-    function ProjectDetailWorkbench({ t, project, nav, setNav, busy, blocked, setWriting, openSession, onTemporarySession, onSync, onConfirm, onEdit, onDelete, syncResults, refreshRevision, ecoRev, onEcoUpdated }) {
+    function ProjectDetailWorkbench({ t, project, nav, setNav, busy, blocked, setWriting, openSession, onTemporarySession, onSync, onConfirm, onAcknowledge, onEdit, onDelete, syncResults, refreshRevision, ecoRev, onEcoUpdated }) {
       const [reqQuery, setReqQuery] = useState('')
       const [createOpen, setCreateOpen] = useState(false)
       const [newReqTitle, setNewReqTitle] = useState('')
@@ -1633,11 +1669,11 @@ window.__ModuleLoader__.load({
       const [createdSessions, setCreatedSessions] = useState({})
       const [copied, setCopied] = useState(false)
 
-      const list = useApiRead('listRequirements', { projectId: project.id }, `${refreshRevision}:${listRev}`, true)
+      const list = useApiRead('listRequirements', { projectId: project.id }, `${refreshRevision}:${listRev}`, !project.deletion)
       const requirements = Array.isArray(list.value) ? list.value : []
       const activeReqId = nav.requirementId && requirements.some(r => r.id === nav.requirementId) ? nav.requirementId : (requirements[0]?.id ?? null)
-      const detail = useApiRead('requirementDetail', { projectId: project.id, requirementId: activeReqId }, `${refreshRevision}:${detailRev}`, Boolean(activeReqId))
-      const eco = useApiRead('ecosystemStatus', { projectId: project.id, refresh: false }, ecoRev, true)
+      const detail = useApiRead('requirementDetail', { projectId: project.id, requirementId: activeReqId }, `${refreshRevision}:${detailRev}`, Boolean(activeReqId) && !project.deletion)
+      const eco = useApiRead('ecosystemStatus', { projectId: project.id, refresh: false }, ecoRev, !project.deletion)
 
       const diagramSlot = eco.value?.slots?.find(s => s.id === 'architecture_diagram')
       const attentionCount = project.selections.filter(s => s.status === 'conflict' || s.pendingConfirmation).length
@@ -1697,6 +1733,18 @@ window.__ModuleLoader__.load({
       const activeDoc = activeDocKey ? (docs.find(d => d.key === activeDocKey) ?? null) : null
       const reqSessions = detail.value?.sessions ?? []
       const auditId = createdSessions[activeReqId]?.audit ?? reqSessions.find(s => s.mode === 'audit')?.id ?? null
+
+      if (project.deletion) {
+        const stageLabels = { workspace: 'deletionStageWorkspace', directory: 'deletionStageDirectory', metadata: 'deletionStageMetadata' }
+        return h('section', { className: 'pw-section', role: 'alert' },
+          h('h3', { className: 'pw-section-title' }, t('deletionIncomplete')),
+          h('p', { className: 'pw-code' }, project.path),
+          h('p', { className: 'pw-note' }, `${t('requirements')}: ${project.requirementCount ?? 0}`),
+          h('p', { className: 'pw-note' }, t('deletionSessionsPreserved')),
+          h('p', { className: 'pw-note' }, t('deletionStage', { stage: t(stageLabels[project.deletion.stage] || project.deletion.stage) })),
+          project.deletion.error ? h('p', { className: 'pw-error-text' }, project.deletion.error) : null,
+          h('button', { type: 'button', className: 'pw-btn pw-btn-danger', disabled: blocked, onClick: () => onDelete(project) }, t('deletionRetry')))
+      }
 
       return h('div', { className: 'pw-list' },
         h('div', { className: 'pw-card', style: { background: 'var(--dsw-alias-bg-layer-1)' } },
@@ -1819,6 +1867,7 @@ window.__ModuleLoader__.load({
               h('tbody', null, project.selections.map(sel => {
                 const syncKey = `sync:${project.id}:${sel.repoId}:${sel.branch}`
                 const confirmKey = `confirm:${sel.repoId}:${sel.branch}`
+                const interrupted = Boolean(sel.operation?.phase)
                 return h(React.Fragment, { key: branchKey(sel) },
                   h('tr', null,
                     h('td', null, h('strong', null, `${sel.repoName} / ${sel.branch}`)),
@@ -1829,10 +1878,16 @@ window.__ModuleLoader__.load({
                     h('td', null, h(Badge, { t, status: sel.status })),
                     h('td', null, h('span', { className: 'pw-note' }, formatUpdatedAt(sel.lastSyncAt) || '—')),
                     h('td', null, h('div', { className: 'pw-toolbar' },
-                      h('button', { type: 'button', className: 'pw-btn pw-btn-sm', disabled: blocked || sel.status === 'conflict' || sel.pendingConfirmation, onClick: () => onSync(project, sel.repoName, sel.branch) }, t(busy === syncKey ? 'syncing' : 'sync')),
+                      h('button', { type: 'button', className: 'pw-btn pw-btn-sm', disabled: blocked || Boolean(sel.operation) || sel.status === 'conflict' || sel.pendingConfirmation, onClick: () => onSync(project, sel.repoName, sel.branch) }, t(busy === syncKey ? 'syncing' : 'sync')),
+                      interrupted ? h('button', { type: 'button', className: 'pw-btn pw-btn-sm', disabled: blocked || !sel.operation.startedAt, onClick: () => onAcknowledge(sel) }, t('acknowledgeInterruptedSync')) : null,
                       sel.pendingConfirmation ? h('button', { type: 'button', className: 'pw-btn pw-btn-primary pw-btn-sm', disabled: blocked, onClick: () => onConfirm(sel) }, t(busy === confirmKey ? 'syncing' : 'confirm')) : null))),
-                  (sel.status === 'conflict' || sel.pendingConfirmation || sel.lastError || sel.operation?.files?.length) ? h('tr', null,
+                  (interrupted || sel.status === 'conflict' || sel.pendingConfirmation || sel.lastError || sel.operation?.files?.length) ? h('tr', null,
                     h('td', { colSpan: 6, style: { background: 'var(--dsw-alias-bg-layer-2)' } },
+                      interrupted ? h('div', { className: 'pw-banner-warn' },
+                        h('p', null, t('interruptedSyncInstructions')),
+                        h('p', { className: 'pw-code' }, `${t('interruptedSyncPhase')}: ${sel.operation.phase}`),
+                        h('p', { className: 'pw-code' }, `${t('interruptedSyncStashOid')}: ${sel.operation.stashOid || t('interruptedSyncUnknown')}`),
+                        h('p', { className: 'pw-code' }, `${t('interruptedSyncStashMessage')}: ${sel.operation.stashMessage || t('interruptedSyncUnknown')}`)) : null,
                       sel.operation?.files?.length ? h('div', { className: 'pw-note' }, `${t('conflictFiles')}: ${sel.operation.files.join(', ')}`) : null,
                       sel.lastError ? h('p', { className: 'pw-error-text' }, `${t('lastError')}: ${sel.lastError}`) : null,
                       sel.status === 'conflict' ? h('p', { className: 'pw-note' }, t('conflictInstructions')) : null,
@@ -1902,7 +1957,7 @@ window.__ModuleLoader__.load({
         return () => { alive.current = false; window.removeEventListener('focus', onVisible); document.removeEventListener('visibilitychange', onVisible) }
       }, [refresh])
 
-      const run = async (key, action, { refreshAfter = true } = {}) => {
+      const run = async (key, action, { refreshAfter = true, refreshOnError = false } = {}) => {
         if (runningRef.current || formBusyRef.current) return
         runningRef.current = true
         setError('')
@@ -1912,6 +1967,7 @@ window.__ModuleLoader__.load({
           if (refreshAfter) await refresh()
         } catch (caught) {
           if (alive.current) setError(message(caught))
+          if (refreshOnError) await refresh()
         } finally {
           runningRef.current = false
           if (alive.current) setBusy('')
@@ -1938,13 +1994,19 @@ window.__ModuleLoader__.load({
       }
 
       const onConfirm = sel => run(`confirm:${sel.repoId}:${sel.branch}`, () => callApi('confirmWorktree', { repoId: sel.repoId, branch: sel.branch }))
+      const onAcknowledge = sel => {
+        if (!window.confirm(t('interruptedSyncConfirm'))) return
+        void run(`recover:${sel.repoId}:${sel.branch}`, () => callApi('acknowledgeInterruptedSync', {
+          repoId: sel.repoId, branch: sel.branch, dataRestored: true, preserveStashes: true, expectedStartedAt: sel.operation.startedAt,
+        }), { refreshOnError: true })
+      }
       const onRemoveRepo = repo => { if (window.confirm(t('deleteRepoConfirm'))) void run(`remove:${repo.id}`, () => callApi('removeRepo', { repoId: repo.id })) }
       const onDeleteProject = project => {
-        if (!window.confirm(t('deleteProjectConfirm', { name: project.name }))) return
+        if (!window.confirm(t('deleteProjectConfirm', { name: project.name, path: project.path, count: project.requirementCount ?? 0 }))) return
         void run(`delete:${project.id}`, async () => {
           await callApi('deleteProject', { projectId: project.id })
           if (alive.current && nav.projectId === project.id) setNav({ projectId: null })
-        })
+        }, { refreshOnError: true })
       }
 
       if (loading) {
@@ -1957,7 +2019,7 @@ window.__ModuleLoader__.load({
       const blocked = Boolean(busy) || formBusy
 
       const filteredProjects = projects.filter(p => {
-        const hasIssue = (p.conflictCount ?? 0) > 0 || (p.pendingConfirmCount ?? 0) > 0
+        const hasIssue = Boolean(p.deletion) || (p.conflictCount ?? 0) > 0 || (p.pendingConfirmCount ?? 0) > 0
         if (projectFilter === 'attention' && !hasIssue) return false
         if (projectFilter === 'active' && hasIssue) return false
         return matchesSearch(searchText(projectQuery), p.name, p.path, ...p.selections.map(s => `${s.repoName} ${s.branch}`))
@@ -1982,7 +2044,7 @@ window.__ModuleLoader__.load({
           activeProject
             ? h(ProjectDetailWorkbench, {
               key: activeProject.id, t, project: activeProject, nav, setNav, busy, blocked,
-              setWriting: onFormBusy, openSession, onTemporarySession, onSync, onConfirm,
+              setWriting: onFormBusy, openSession, onTemporarySession, onSync, onConfirm, onAcknowledge,
               onEdit: p => setDrawerState({ mode: 'edit', project: p }),
               onDelete: onDeleteProject, syncResults, refreshRevision: refreshRev, ecoRev,
               onEcoUpdated: () => setEcoRev(v => v + 1),
@@ -2009,8 +2071,9 @@ window.__ModuleLoader__.load({
                           h('div', { style: { minWidth: 0 } },
                             h('h3', { className: 'pw-card-title', style: { cursor: 'pointer' }, onClick: () => setNav({ projectId: p.id, projectTab: 'requirements', requirementId: null }) }, p.name),
                             h('p', { className: 'pw-code', style: { margin: '2px 0 0' } }, p.path)),
-                          h('div', { className: 'pw-chips' },
-                            conflicts > 0 ? h('span', { className: 'pw-badge pw-badge-error' }, `${t('statusConflict')} ${conflicts}`) : null,
+                           h('div', { className: 'pw-chips' },
+                             p.deletion ? h('span', { className: 'pw-badge pw-badge-error' }, t('deletionIncomplete')) : null,
+                             conflicts > 0 ? h('span', { className: 'pw-badge pw-badge-error' }, `${t('statusConflict')} ${conflicts}`) : null,
                             pending > 0 ? h('span', { className: 'pw-badge pw-badge-pending' }, `${t('statusPending')} ${pending}`) : null,
                             (p.runningSessionCount ?? 0) > 0 ? h('span', { className: 'pw-badge pw-badge-warn' }, `Running ${p.runningSessionCount}`) : null)),
                         h('div', { className: 'pw-chips' }, p.selections.map(s =>
@@ -2021,8 +2084,8 @@ window.__ModuleLoader__.load({
                         h('div', { className: 'pw-row-between', style: { marginTop: 'auto', paddingTop: 6, borderTop: '1px solid var(--dsw-alias-border-l2)' } },
                           h('span', { className: 'pw-note' }, `${t('requirements')}: ${p.requirementCount ?? 0}`),
                           h('div', { className: 'pw-toolbar' },
-                            h('button', { type: 'button', className: 'pw-btn pw-btn-sm', disabled: blocked, onClick: () => onSync(p, undefined) }, t('syncAll')),
-                            h('button', { type: 'button', className: 'pw-btn pw-btn-sm', disabled: blocked, onClick: () => setDrawerState({ mode: 'edit', project: p }) }, t('editProject')),
+                             h('button', { type: 'button', className: 'pw-btn pw-btn-sm', disabled: blocked || Boolean(p.deletion), onClick: () => onSync(p, undefined) }, t('syncAll')),
+                             h('button', { type: 'button', className: 'pw-btn pw-btn-sm', disabled: blocked || Boolean(p.deletion), onClick: () => setDrawerState({ mode: 'edit', project: p }) }, t('editProject')),
                             h('button', { type: 'button', className: 'pw-btn pw-btn-primary pw-btn-sm', disabled: blocked, onClick: () => setNav({ projectId: p.id, projectTab: 'requirements', requirementId: null }) }, t('openWorkspace')))))
                     })))),
         drawerState ? h(ProjectDrawer, {

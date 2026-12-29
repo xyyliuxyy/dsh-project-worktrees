@@ -32,3 +32,16 @@ test('a blocked push reports the reason instead of a schema error', async () => 
   const message = 'remote branch has advanced since the last sync; sync again before pushing'
   await checkResult('push', { ...target, ok: false, status: 'unsynced', message }, message)
 })
+
+test('sync receipt reports retained backup and warns of accumulation', async () => {
+  const service = {
+    projectForSession: () => ({ id: 'project' }),
+    syncProject: async () => ({ ok: true, results: [{ ...target, ok: true, status: 'synced', files: [], stashOid: 'abc123', stashRetained: true }] }),
+  }
+  const tool = buildTools(service).find(item => item.name === 'project_worktrees_sync')
+  const result = await tool.execute(target, { agent: { session: {} } })
+  assert.deepEqual(validateJsonSchemaValue(tool.output.schema, result), [])
+  assert.equal(result.results[0].stashOid, 'abc123')
+  assert.equal(result.results[0].stashRetained, true)
+  assert.match(tool.output.render(target, result)[0].text, /backup.*abc123/i)
+})
