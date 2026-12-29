@@ -1,4 +1,4 @@
-# Project worktrees (v0.7.0)
+# Project worktrees (v0.7.1)
 
 Project worktrees composes a DSH project from selected branches across multiple Git repositories while sharing one physical worktree per repository and branch, featuring a wide-screen workbench, branch worktree occupancy governance, automatic 4-document synchronization for requirement chats, and soft DSH plugin/skill routing.
 

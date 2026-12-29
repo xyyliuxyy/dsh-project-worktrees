@@ -1,10 +1,17 @@
 {
-  "name": "@local/dsh-project-worktrees",
-  "version": "0.7.0",
+  "name": "dsh-project-worktrees",
+  "version": "0.7.1",
   "engines": {
     "dsh": "^0.3.0-rc.4"
   },
-  "private": true,
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/xyyliuxyy/dsh-project-worktrees.git"
+  },
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  },
   "type": "module",
   "scripts": {
     "test": "node --test"
