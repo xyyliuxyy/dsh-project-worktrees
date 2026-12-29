@@ -1,14 +1,196 @@
-# Project worktrees
+# Project Worktrees · 项目 worktree
 
-A DeepSeek Harness plugin for combining branches from multiple Git repositories into project workspaces and sharing their worktrees between projects.
+**把多个 Git 仓库的指定分支放进一个 DeepSeek Harness（DSH）工作区，让 Agent 在同一段对话里对照前端、后端和需求文档。**
 
-Requires Git and a compatible DSH version (`^0.3.0-rc.4`). Download or copy the `.tgz` URL from the release and add it in DSH Plugins.
+[下载安装包](https://github.com/xyyliuxyy/dsh-project-worktrees/releases) · [快速开始](#快速开始) · [使用指南](#使用指南) · [架构](#架构) · [中文详情](docs/DETAIL.zh.md) · [English guide](docs/DETAIL.md)
 
-- [Published packages](https://github.com/xyyliuxyy/dsh-project-worktrees/releases)
-- [中文使用说明](docs/DETAIL.zh.md) · [English details](docs/DETAIL.md)
+例如，你在做「订单取消」：页面在 `web`，状态流转在 `api`。把两个工程的 `feature/cancel` 分支选进同一个项目，就可以让 Agent 回答：
 
-## Local development
+> 从取消按钮追到服务端的状态校验。已发货订单会在哪一层被拒绝？请分别给出两个工程的代码位置，列出缺少的测试用例。先不要改代码。
 
-Use a dedicated worktree. Make `zod` and the three DSH peer dependencies available to Node in that worktree, then run `npm test` and `node -e "import('./index.js')"`. Local dependency links belong under the ignored `node_modules/`, not in Git.
+另一个「客服联调」项目如果也选了 `api @ feature/cancel`，就能直接看到后端刚改的内容，不用再复制目录。两个项目仍然各有自己的需求、会话和项目规则。
 
-Before switching, save the current plugin source and keep its directory intact. Install the absolute worktree path in DSH Plugins and verify the source, version and active project tools. Follow any restart instructions. To roll back, reinstall the saved source. A linked worktree includes uncommitted edits; running tests or reloading the plugin does not publish changes to GitHub.
+> [!IMPORTANT]
+> **项目分开，分支共享。** 同一登记工程的同一分支复用一份物理 worktree，文件、未提交改动、冲突和同步状态都共享。要让两个任务独立改代码，请选不同分支；仅新建项目或对话不会隔离改动。
+
+## 产品亮点
+
+| 你要做的事 | Project Worktrees 怎么帮你 |
+| --- | --- |
+| 跨仓库联调 | 一次选好各工程的分支，Agent 会收到实际挂载路径、分支名、共享项目和同步状态。各仓库不必使用相同的分支名。 |
+| 对比两个版本 | 同一项目可以同时挂载同一工程的两个分支，对照实现时不需要来回切换当前分支。 |
+| 追踪一条需求 | 从需求直接进入关联对话，从对话回到需求；按验收编号检查设计和用例是否有遗漏。 |
+| 和 Agent 分工处理冲突 | Agent 逐个处理冲突并说明影响，你在工作台审阅确认。推送是独立操作，插件会再次核对远端。 |
+| 收回闲置目录 | 在工程资产库查清哪些项目还在使用分支，再清理无引用的干净 worktree，保留 Git 分支。 |
+
+## 快速开始
+
+### 1. 安装插件
+
+准备一个符合 `^0.3.0-rc.4` 的 DSH 环境。**运行 DSH 的主机**需要能执行 Git、访问本地仓库并创建目录符号链接。若需要同步或推送，请先为该主机配置好非交互式 Git 认证。
+
+1. 在 [GitHub Releases](https://github.com/xyyliuxyy/dsh-project-worktrees/releases) 找到目标版本的 `.tgz` 安装包，下载或复制包链接。
+2. 在 DSH 的插件管理中添加该安装包，按界面提示完成加载或重启。
+3. 点击侧栏的 **项目**，打开 **项目 worktree** 工作台。
+
+本文对应 `0.7.0` 开发分支，已发布包的功能以相应 Release 为准。
+
+### 2. 登记工程
+
+进入 **工程资产库 → 批量添加工程**。每个工程登记一次，路径选的是 DSH 主机上的目录，不是浏览器所在电脑的目录。以下示例假设仓库已存在：
+
+| 工程名 | Git 仓库目录 | worktree 根目录 | 远端名称 |
+| --- | --- | --- | --- |
+| `web` | `/srv/git/web.git` | `/srv/worktrees/web` | `origin` |
+| `api` | `/srv/git/api.git` | `/srv/worktrees/api` | `origin` |
+
+- **仓库目录**：支持 bare 仓库或普通仓库的根目录。推荐 bare，避免目标分支已被主工作区占用。
+- **worktree 根目录**：用仓库目录之外的绝对路径，每个工程建议单独一个。登记不会检出全部分支，项目选用时才创建或复用目录。
+- **远端名称**：留空时优先选 `origin`，否则取排序后的第一个远端。没有远端也可用本地分支，但不能通过插件同步或推送。若选中远端缺少 fetch 映射，登记时插件会补写 Git 配置。
+
+### 3. 组合分支，验证工作区
+
+在 **项目总览 → 新建项目** 中填写「订单取消」，用 **添加工程分支** 选入 `web @ feature/cancel` 和 `api @ feature/cancel`。找不到刚发布的分支时，点 **获取远端分支**。保存后点 **进入工作台 → 新建临时对话**，发送：
+
+> 只检查当前项目状态。列出每个工程的分支、挂载路径和未提交改动情况，不要同步或修改文件。
+
+预期看到 `repos/web` 和 `repos/api`。它们是符号链接，编辑其中的文件就是编辑对应 worktree。创建需求并保存项目规则后，目录结构示例如下：
+
+```text
+订单取消/
+├── AGENTS.md                         # 项目规则，可选
+├── repos/
+│   ├── web -> /srv/worktrees/web/feature%2Fcancel
+│   └── api -> /srv/worktrees/api/feature%2Fcancel
+└── requirements/REQ-001/
+    ├── requirements.html             # 需求文档
+    ├── design.html                   # 开发设计
+    ├── test-cases.html               # 测试用例
+    ├── acceptance.html               # 验收记录
+    └── artifacts/
+```
+
+新建项目时，如果同时选入 `api` 的 `main` 和 `feature/cancel`，挂载名分别是 `repos/api--main` 和 `repos/api--feature%2Fcancel`。**编辑工程关联会优先保留未变分支的原路径**，请以保存后的「工程分支与同步」或项目状态工具为准。
+
+## 使用指南
+
+### 选择对话类型
+
+| 入口 | 适合做什么 | 对文档和代码的影响 |
+| --- | --- | --- |
+| **新建临时对话** | 看代码、排查问题、比较分支 | 保留项目上下文，不绑定需求，不要求同步四份文档。 |
+| **需求管理 → 基于此需求新建对话** | 澄清规则、设计、实现和回归 | 首次默认读需求和设计，按需补读用例与验收记录；提示 Agent 随任务更新受影响的文档。 |
+| **需求详情 → 文档代码核对** | 比较四份文档与当前选中分支 | 业务代码只读，禁止执行测试、写 Git；允许更新当前需求目录内的文档。报告区分「已对齐」「存在偏差」「证据不足」。 |
+
+在 **会话记录** 中可以按类型查找历史对话、查看运行中的 Agent、后台任务和终端。普通空白对话默认隐藏。关联对话输入栏的 **关联需求** 可直接返回需求详情。
+
+### 从需求到验收
+
+1. 在 **需求管理 → 新建需求** 填写标题。项目有多个分支选项时，可标记重点涉及的工程分支。标记是给 Agent 的提示，不会改变项目挂载范围。新建只生成四份 HTML 草稿。
+2. 点击 **基于此需求新建对话**，提供业务规则和已有材料。例如：
+
+   > 已发货订单不可取消，且不得触发退款。请先整理需求、设计和用例，引用当前前后端分支的代码位置。列出尚未确认的规则，不要改业务代码，也不要把未执行的用例写成已通过。
+
+3. 返回详情点 **刷新**。例如 `AC-001` 要求「订单保持已发货且不退款」，设计表应指向负责校验的模块，用例 `TC-001` 应写出可观察的验证步骤。实际执行结果和证据另记在验收记录中。
+
+插件提供 `worktree-requirements`、`worktree-design`、`worktree-test-cases` 三项写作技能。只读工具 `project_worktrees_check_documents` 检查验收标准（AC）与设计、用例（TC）的表格关联，能提示重复编号、缺项和未覆盖的 AC。**有关联不代表实现正确、测试已执行或验收已通过。**
+
+旧版 Markdown 需求可以继续使用，或选择 **迁移文档为 HTML**，原文件保留。HTML 预览使用静态内容，单份文档建议控制在 256 KiB 内，配图使用内联 SVG 或相对路径图片。
+
+### 同步、处理冲突与推送
+
+在 **工程分支与同步** 中按分支点 **同步**，或用 **全部同步** 逐项处理。也可以在项目对话里明确要求 Agent 同步。**获取远端分支** 只更新远端跟踪信息；**同步** 才会执行 `fetch` 和 `rebase`，必要时用 `stash` 暂存并恢复本地改动。
+
+| 工作台状态 | 含义与下一步 |
+| --- | --- |
+| 未同步 | 首次使用或上次同步未成功。检查远端、认证和同名远端分支，再手动同步。 |
+| 存在冲突 | 变基或恢复改动都可能冲突。请 Agent 检查列出的文件，解决后调用 `project_worktrees_continue`，逐项说明取舍。 |
+| 等待人工确认 | 审阅冲突处理结果，在工作台点 **确认解决**。这一步既不提交也不推送。 |
+| 已同步 | 上次同步成功，不表示目录干净，也不保证远端此刻没有新提交。明确要求推送时，插件再次检查当前分支、远端提交和本地历史，不使用强制推送。 |
+
+> [!WARNING]
+> `project_worktrees_commit` 会提交所选 worktree 的**全部改动**，包括未忽略的新文件和其他共享项目的修改。提交前先核对实际分支、差异和共享项目。推送只发送本地提交，不会替你提交工作区改动。
+
+可以分开下达指令，先检查再决定是否写入：
+
+> 只同步 `api` 的 `feature/cancel`。若有冲突，先列出文件和建议方案，不要提交或推送。
+
+> 我已核对全部差异。提交 `api` 的 `feature/cancel`，提交说明为「禁止取消已发货订单」，先不要推送。
+
+<details>
+<summary>Agent 工具速查（6 项）</summary>
+
+| 工具 | 用途 |
+| --- | --- |
+| `project_worktrees_status` | 查看当前项目的分支、路径、脏状态、冲突和待确认项。 |
+| `project_worktrees_sync` | 用户明确要求后同步；省略工程和分支时处理整个项目。 |
+| `project_worktrees_continue` | 继续插件发起的冲突处理，可能返回下一轮冲突。 |
+| `project_worktrees_commit` | 指定工程和提交说明，提交该 worktree 全部改动。 |
+| `project_worktrees_push` | 对单个分支执行推送前检查和普通推送。 |
+| `project_worktrees_check_documents` | 仅在绑定需求的会话中检查文档表格关联。 |
+
+对同一工程的多个已选分支执行单分支操作时，需同时指定 `repo` 和 `branch`。项目会话中的 Git 写操作应走插件工具，不要让 Agent 用 shell 绕过流程。文档代码核对会话不能调用写操作。
+
+</details>
+
+### 项目规则和技能
+
+在全局 **技能与插件协同** 中，按架构图、需求澄清、方案设计、代码实现、代码核对五类任务配置偏好。可指定一个插件并选取其中的技能，也可以直接多选本地技能。只选插件不等于启用它的全部技能。
+
+在 **项目规则与技能** 中编辑项目根目录的 `AGENTS.md`，为每类任务选择 **继承全局配置**、**自定义**（完整替换该项）或 **无指定**（不继承、不强制兜底，也不禁止按需使用）。项目技能可放在 `.dsh/skills/` 或 `.agents/skills/`。保存后可预览不同会话的提示词。
+
+安装或卸载其他插件后可点 **重新探测环境**。这些选择用于指导 Agent，不会安装依赖、额外授予权限或解除核对限制。实际可调用项以当前会话为准。
+
+### 维护项目与回收空间
+
+| 操作 | 影响范围 |
+| --- | --- |
+| 编辑工程关联 | 更换项目挂载，保留项目目录。先停止该项目中运行的 Agent、后台任务和活跃终端。 |
+| 删除项目 | 删除项目工作区目录，**包括其中的需求文档、规则和其他本地资料**。请先备份。独立存放的仓库、分支和共享 worktree 保留。 |
+| 移除登记 | 工程不再被项目引用时可移除登记，不删除仓库或 worktree 目录。 |
+| 工程资产库 → 分支工作区占用 → 安全清理 | 移除无项目引用、处于配置根目录内、干净且无进行中操作或待确认事项的 worktree，保留分支。清理前另行保存目录内需要保留的忽略文件。 |
+
+## 架构
+
+Web 工作台和 Agent 工具共用 Host 端的项目与需求逻辑。以同步为例，点击按钮和在会话中请求同步，最终都由 `syncProject` 处理；冲突解决后的人工确认则由工作台发起。
+
+```mermaid
+flowchart TB
+    Web[DSH Web 工作台] -->|HTTP| Host[操作分发]
+    Agent[项目会话] --> Tools[Agent 工具]
+    Host --> Projects[工程与项目]
+    Tools --> Projects
+    Host --> Req[需求与会话绑定]
+    Tools -->|文档检查| Req
+    Host --> Routing[插件与技能偏好]
+    Projects --> Git[Git 与共享 worktree]
+    Projects --> Workspace[DSH Workspace]
+    Req --> Docs[四份文档与静态预览]
+    Req --> Sessions[DSH 会话管理]
+    Routing -->|按会话类型| Context[提示词与技能选择]
+```
+
+图中展示主要调用方向，省略存储和权限检查。三个关键设计决定了数据如何共享：
+
+- **代码按工程和分支定位**：[项目管理](lib/service.js) 通过 [Git 模块](lib/git.js) 创建或复用 worktree，按登记工程串行处理关键 Git 写操作。`repos/` 只是入口，不复制源码。
+- **资料按项目存放**：[需求模块](lib/requirements.js) 把正文写入项目目录。DSH 存储分别记录[工程、项目与同步状态](lib/state.js)、需求与会话绑定、[全局偏好与项目覆盖](lib/ecosystem.js)。业务仓库不需要收录这些项目资料。
+- **会话按用途获得上下文**：[Host 入口](index.js) 连接 [Web 工作台](client.js)、[HTTP 分发](lib/http.js) 和 [Agent 工具](lib/tools.js)。[会话上下文](lib/agent-context.js) 提供路径和规则，[工具守卫](lib/isolation.js) 校验受管文件操作及核对会话权限。普通会话的路径检查不是操作系统沙箱，不覆盖所有 shell 访问。
+
+## 常见问题
+
+**项目目录在哪里？** 默认是 `$DSH_HOME/projects`，未设置 `DSH_HOME` 时为 `~/.dsh/projects`。可用插件配置 `projectsRoot` 指定绝对路径。请放在 Git 仓库之外，并与各工程的 worktree 根目录分开。
+
+**分支已检出，为什么不能复用？** 如果它已在配置的 worktree 根目录之外检出，插件会拒绝接管。先检查已有工作区的用途和未提交内容，再选择其他分支或调整目录安排。
+
+**远端分支不存在，能直接推送创建吗？** 不能。插件要求先成功同步同名远端分支。请先按团队流程在远端建立分支，再获取远端分支并同步。如果远端在同步后发生变化，也需重新同步。
+
+## 本地开发
+
+建议使用独立 worktree。按 [package.json](package.json) 准备 `zod` 和三个 DSH peer 依赖，确保 Node 能在当前工作树解析它们。本地依赖链接放在已忽略的 `node_modules/` 下。
+
+```sh
+npm test
+node -e "import('./index.js')"
+```
+
+切换本地插件前，记录原安装来源并保留原目录。在 DSH 插件管理中添加开发 worktree 的绝对路径，按提示重启，核对来源、版本及项目工具。需要回退时重新安装原来源。链接的工作树包含未提交修改；测试和重载不会发布到 GitHub。

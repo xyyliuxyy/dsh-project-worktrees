@@ -74,7 +74,8 @@ window.__ModuleLoader__.load({
       projectNameSeparator: ', ',
       branchOccupancy: 'Branch worktree occupancy',
       branchOccupancyHint: 'Inspect every checked-out branch worktree, which projects share it, dirty state, and safely prune clean unreferenced worktrees.',
-      refreshOccupancy: 'Refresh occupancy',
+      refreshOccupancy: 'Refresh selected repository',
+      occupancyUpdated: 'Last checked',
       noWorktreesFound: 'No checked-out branch worktrees yet. Worktrees are created on demand when a project selects a branch.',
       colBranch: 'Branch',
       colPath: 'Physical worktree path',
@@ -145,26 +146,37 @@ window.__ModuleLoader__.load({
       auditNoPreview: 'No check report yet. Click "Doc-code check" above to run a consistency check.',
       viewAudit: 'View check',
       ecosystemTitle: 'Plugin & skill routing',
-      ecosystemIntro: 'Soft-bind DSH ecosystem plugins (such as @tt-a1i/archify-dsh and dsh-mattpocock-skills-deck) without hard installation dependencies. Installed plugins are preferred automatically; missing ones fall back cleanly.',
+      ecosystemIntro: 'Choose installed plugins or skills for each task. Projects inherit these defaults unless overridden.',
       redetect: 'Re-detect environment',
       detecting: 'Detecting…',
       lastProbed: 'Last scanned',
       scannedRoot: 'Scanned DSH home',
       detectedPlugins: 'Detected DSH plugins',
       noDetectedPlugins: 'No external DSH plugins detected in host directories or runtime registry yet.',
-      slotsReady: 'Plugin-backed',
+      slotsReady: 'Ready',
       slotsFallback: 'Built-in fallback',
       slotsDisabled: 'Disabled',
       slotEnabled: 'Enable slot',
-      preferredPluginLabel: 'Preferred DSH plugin',
-      preferredSkillsLabel: 'Preferred skill names (comma-separated)',
+      pluginMode: 'Plugin mode',
+      skillMode: 'Skill mode',
+      preferredPluginLabel: 'Plugin',
+      preferredSkillsLabel: 'Installed skills (up to 20)',
+      pluginSkills: 'Plugin skills (optional, up to 20)',
+      searchPlugins: 'Search installed plugins',
+      searchSkills: 'Search skills',
+      pluginFirst: 'Select a plugin first',
+      pluginOnly: 'This plugin has no skills. Only the plugin will be used.',
+      unavailable: 'Unavailable',
+      noInstalledMatch: 'No installed items match.',
+      selectSkill: 'Select at least one skill',
+      effectiveRoute: 'Effective selection',
+      taskScene: 'Task',
+      projectPolicy: 'Project policy',
       customNoteLabel: 'Extra instruction (optional)',
       saveRouting: 'Save global routing',
       savedRouting: 'Global routing saved.',
-      badgeEcosystem: 'Plugin ready',
       badgeFallback: 'Built-in fallback',
       badgeDisabled: 'Disabled',
-      badgeOverridden: 'Project override',
       diagramEngineLabel: 'Diagram engine',
       projectRulesTitle: 'Project AGENTS.md',
       projectRulesHint: 'Stored directly in the project root directory (never inside business Git repositories).',
@@ -174,11 +186,10 @@ window.__ModuleLoader__.load({
       localSkillsTitle: 'Project-local skills (.dsh/skills & .agents/skills)',
       noLocalSkills: 'No project-local skills found yet.',
       projectOverridesTitle: 'Project skill preferences',
-      projectOverridesHint: 'Override global plugin/skill routing for this project only.',
-      overrideInherit: 'Inherit global default',
-      overridePreferred: 'Prefer plugin (auto-fallback)',
-      overrideFallback: 'Force built-in fallback',
-      overrideDisabled: 'Disable slot in this project',
+      projectOverridesHint: 'Customize individual tasks. No preference skips the global choice without preventing use of plugins or skills.',
+      overrideInherit: 'Inherit global',
+      overrideCustom: 'Custom',
+      overrideNone: 'No preference',
       saveOverrides: 'Save project preferences',
       overridesSaved: 'Project preferences saved.',
       promptPreviewTitle: 'Injected system prompt preview',
@@ -317,7 +328,8 @@ window.__ModuleLoader__.load({
       projectNameSeparator: '、',
       branchOccupancy: '分支工作区占用',
       branchOccupancyHint: '查看各工程已创建的分支 worktree 物理目录、共享引用项目与工作区脏状态；对无引用且干净的遗留目录支持安全清理。',
-      refreshOccupancy: '刷新占用状态',
+      refreshOccupancy: '刷新当前工程占用',
+      occupancyUpdated: '上次检查',
       noWorktreesFound: '该工程尚无已检出的分支 worktree（项目选用分支时会自动按需创建）。',
       colBranch: '分支',
       colPath: '物理 worktree 路径',
@@ -388,26 +400,37 @@ window.__ModuleLoader__.load({
       auditNoPreview: '暂无核对记录，点击上方「文档代码核对」即可自动检查文档与代码一致性。',
       viewAudit: '查看核对',
       ecosystemTitle: '技能与插件协同',
-      ecosystemIntro: '采用零强依赖的软绑定机制：自动探测本机已安装的 DeepSeek Harness 插件（如 @tt-a1i/archify-dsh、dsh-mattpocock-skills-deck），已安装则优先默认调用，未安装则自动降级至内置方案。',
+      ecosystemIntro: '按任务选择本地已安装的插件或技能。各项目默认继承此处的配置。',
       redetect: '重新探测环境',
       detecting: '探测中…',
       lastProbed: '上次探测时间',
       scannedRoot: '扫描目录',
       detectedPlugins: '已探测到的 DSH 插件',
-      noDetectedPlugins: '暂未在 DSH 运行时或宿主目录中探测到外部生态插件（将自动使用内置兜底方案）。',
-      slotsReady: '插件已就绪',
+      noDetectedPlugins: '未探测到已安装的外部插件，仍可使用技能模式。',
+      slotsReady: '已就绪',
       slotsFallback: '内置兜底',
       slotsDisabled: '已停用',
       slotEnabled: '启用该协同槽位',
-      preferredPluginLabel: '优先调用的 DSH 插件名',
-      preferredSkillsLabel: '优先技能名（英文逗号分隔）',
+      pluginMode: '插件模式',
+      skillMode: '技能模式',
+      preferredPluginLabel: '插件',
+      preferredSkillsLabel: '本地技能（最多 20 项）',
+      pluginSkills: '插件内技能（选填，最多 20 项）',
+      searchPlugins: '搜索已安装插件',
+      searchSkills: '搜索技能',
+      pluginFirst: '请先选择插件',
+      pluginOnly: '该插件不含技能，仅使用插件。',
+      unavailable: '不可用',
+      noInstalledMatch: '未找到匹配的已安装项。',
+      selectSkill: '请至少选择一个技能',
+      effectiveRoute: '实际生效预览',
+      taskScene: '任务场景',
+      projectPolicy: '本项目策略',
       customNoteLabel: '补充指令（可选）',
       saveRouting: '保存全局协同配置',
       savedRouting: '全局协同配置已保存。',
-      badgeEcosystem: '插件已就绪',
       badgeFallback: '内置兜底',
       badgeDisabled: '已停用',
-      badgeOverridden: '项目已微调',
       diagramEngineLabel: '架构图引擎',
       projectRulesTitle: '项目级 AGENTS.md',
       projectRulesHint: '直接存储在项目工作区根目录，不会写入任何业务代码仓库。',
@@ -417,11 +440,10 @@ window.__ModuleLoader__.load({
       localSkillsTitle: '项目专属技能（.dsh/skills 与 .agents/skills）',
       noLocalSkills: '当前项目目录下尚未发现项目专属技能。',
       projectOverridesTitle: '本项目技能偏好微调',
-      projectOverridesHint: '默认继承全局「技能与插件协同」配置，此处可仅针对当前项目做例外调整。',
-      overrideInherit: '继承全局默认',
-      overridePreferred: '优先外部插件（未装自动兜底）',
-      overrideFallback: '强制仅用内置兜底',
-      overrideDisabled: '在本项目中停用',
+      projectOverridesHint: '按任务调整当前项目。选择「无指定」时，不继承全局配置，也不禁止按需使用插件或技能。',
+      overrideInherit: '继承全局配置',
+      overrideCustom: '自定义',
+      overrideNone: '无指定',
       saveOverrides: '保存项目偏好',
       overridesSaved: '本项目技能偏好已保存。',
       promptPreviewTitle: '系统提示词注入预览',
@@ -578,6 +600,12 @@ window.__ModuleLoader__.load({
 .pw-branch-options { display: flex; flex-direction: column; gap: 2px; max-height: min(260px, 34vh); overflow: auto; }
 .pw-branch-option { white-space: normal; text-align: start; overflow-wrap: anywhere; justify-content: flex-start; }
 .pw-branch-option[aria-pressed='true'] { background: var(--dsw-alias-interactive-bg-hover); font-weight: 650; }
+.pw-route-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(280px, 1.2fr) minmax(0, 1fr); align-items: center; gap: 10px; padding: 10px 0; font-size: 12px; border-bottom: 1px solid var(--dsw-alias-border-l2); }
+.pw-route-row > .pw-card { grid-column: 1 / -1; }
+.pw-route-tabs { width: fit-content; flex-wrap: wrap; }
+.pw-route-tabs [aria-pressed='true'] { background: var(--dsw-alias-bg-layer-1); color: var(--dsw-alias-brand-primary); border-color: var(--dsw-alias-border-l2); }
+.pw-route-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr)); gap: 10px; }
+.pw-route-fields .pw-btn { white-space: normal; overflow-wrap: anywhere; }
 .pw-markdown { min-width: 0; font-size: 13px; line-height: 1.65; }
 .pw-markdown > :first-child { margin-top: 0; }
 .pw-markdown > :last-child { margin-bottom: 0; }
@@ -592,6 +620,8 @@ window.__ModuleLoader__.load({
 .pw-error-text { color: var(--dsw-alias-state-error-primary); font-size: 11px; margin: 0; }
 .pw-row-between { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
 @container pw-page (max-width: 820px) {
+  .pw-route-row { grid-template-columns: minmax(0, 1fr); }
+  .pw-route-head { display: none; }
   .pw-split, .pw-split-repos { grid-template-columns: minmax(0, 1fr); }
   .pw-selection-row { grid-template-columns: minmax(0, 1fr); }
   .pw-grid-cards { grid-template-columns: minmax(0, 1fr); }
@@ -789,6 +819,15 @@ window.__ModuleLoader__.load({
     }
 
     function BranchPicker({ t, row, disabled, onSelect }) {
+      return h(SearchPicker, {
+        t, id: `${row.id}-branch`, label: t('branch'), disabled, onSelect,
+        placeholder: t(row.loading ? 'branchLoading' : 'branchPlaceholder'), searchLabel: t('searchBranches'),
+        empty: t(row.loading ? 'branchLoading' : 'noBranches'), selected: [row.branch], options: row.branches,
+        optionLabel: branch => branch.remote && !branch.local ? `${branch.name} (${t('remoteOnly')})` : branch.name,
+      })
+    }
+
+    function SearchPicker({ t, id, label, disabled, onSelect, placeholder, searchLabel, empty, selected, options, optionLabel, multiple }) {
       const [open, setOpen] = useState(false)
       const [query, setQuery] = useState('')
       const root = useRef(null)
@@ -796,7 +835,7 @@ window.__ModuleLoader__.load({
       const popupId = useId()
       const active = open && !disabled
       const needle = searchText(query)
-      const matches = row.branches.filter(branch => matchesSearch(needle, branch.name))
+      const matches = options.filter(item => matchesSearch(needle, item.name))
 
       useEffect(() => {
         if (!active) return
@@ -807,24 +846,24 @@ window.__ModuleLoader__.load({
       }, [active])
       useEffect(() => { if (disabled) setOpen(false) }, [disabled])
 
-      return h(Field, { id: `${row.id}-branch`, label: t('branch') },
-        h('div', { ref: root, className: 'pw-branch-picker' },
+      return h(Field, { id, label },
+        h('div', { ref: root, className: 'pw-branch-picker', onKeyDown: e => { if (e.key === 'Escape') setOpen(false) } },
           h('button', {
-            id: `${row.id}-branch`, type: 'button', className: 'pw-btn pw-branch-trigger', disabled,
+            id, type: 'button', className: 'pw-btn pw-branch-trigger', disabled,
             'aria-expanded': active, 'aria-controls': popupId,
             onClick: () => { if (!active) setQuery(''); setOpen(!active) },
           },
-          h('span', null, row.branch || t(row.loading ? 'branchLoading' : 'branchPlaceholder')),
+          h('span', null, selected.join(', ') || placeholder || searchLabel),
           h(Disclosure, { expanded: active })),
           active ? h('div', { id: popupId, className: 'pw-card pw-branch-popup' },
-            h(SearchInput, { label: t('searchBranches'), value: query, inputRef: search, onChange: setQuery }),
-            !matches.length ? h('p', { className: 'pw-empty' }, t(row.loading ? 'branchLoading' : needle ? 'noMatches' : 'noBranches')) : null,
-            h('div', { className: 'pw-branch-options' }, matches.map(branch =>
+            h(SearchInput, { label: searchLabel, value: query, inputRef: search, onChange: setQuery }),
+            !matches.length ? h('p', { className: 'pw-empty' }, !empty ? t('noInstalledMatch') : needle ? t('noMatches') : empty) : null,
+            h('div', { className: 'pw-branch-options' }, matches.map(item =>
               h('button', {
-                type: 'button', key: branch.name, className: 'pw-btn pw-btn-sm pw-branch-option',
-                'aria-pressed': branch.name === row.branch,
-                onClick: () => { onSelect(branch.name); setOpen(false) },
-              }, branch.remote && !branch.local ? `${branch.name} (${t('remoteOnly')})` : branch.name)))) : null))
+                type: 'button', key: item.name, className: 'pw-btn pw-btn-sm pw-branch-option',
+                'aria-pressed': selected.includes(item.name), disabled: multiple && selected.length >= 20 && !selected.includes(item.name),
+                onClick: () => { onSelect(item.name); if (!multiple) setOpen(false) },
+              }, multiple && selected.includes(item.name) ? '✓ ' : '', optionLabel ? optionLabel(item) : item.name)))) : null))
     }
 
     function computeMountPreviews(selections, repos) {
@@ -1046,6 +1085,8 @@ window.__ModuleLoader__.load({
         picker ? h(DirectoryDialog, { t, ...picker, listDirectory, createDirectory, onClose: () => setPicker(null), onChoose: value => { update(picker.id, { [picker.field]: value }); setPicker(null) } }) : null)
     }
 
+    const occupancyCache = new Map()
+
     function RepositoriesView({ t, repos, projects, blocked, onRemoveRepo, onRefreshAll, listDirectory, createDirectory, onFormBusy, externalBusy }) {
       const [showForm, setShowForm] = useState(false)
       const [repoRows, setRepoRows] = useState([])
@@ -1053,15 +1094,57 @@ window.__ModuleLoader__.load({
       const [occRev, setOccRev] = useState(0)
       const [pruningKey, setPruningKey] = useState('')
       const [actionError, setActionError] = useState('')
-      const occupancy = useApiRead('repoWorktrees', {}, occRev, true)
+      const current = repos.find(repo => repo.id === selectedRepoId) ?? repos[0]
+      const repoId = current?.id
+      const occupancy = useApiRead('repoWorktrees', { repoId, summary: true }, occRev, Boolean(repoId))
+      const fresh = occupancy.loading ? null : occupancy.value?.find(item => item.repoId === repoId)
+      const [scan, setScan] = useState(null)
+      const progress = scan?.source === fresh ? scan : null
+
+      useEffect(() => {
+        for (const id of occupancyCache.keys()) {
+          if (!repos.some(repo => repo.id === id)) occupancyCache.delete(id)
+        }
+      }, [repos])
+
+      useEffect(() => {
+        if (!fresh || fresh.error) return
+        const controller = new AbortController()
+        const { signal } = controller
+        let group = fresh
+        const load = async () => {
+          for (let start = 0; start < fresh.worktrees.length; start += 4) {
+            const batch = fresh.worktrees.slice(start, start + 4)
+            let rows = []
+            try {
+              const result = await callApi('repoWorktrees', { repoId, branches: batch.map(row => row.branch) }, signal)
+              rows = result.find(item => item.repoId === repoId)?.worktrees ?? []
+            } catch (err) {
+              if (signal.aborted) return
+              setActionError(message(err))
+            }
+            if (signal.aborted) return
+            const worktrees = group.worktrees.map(row => {
+              if (!batch.includes(row)) return row
+              const checked = rows.find(item => item.branch === row.branch && item.path === row.path)
+              return checked?.dirty != null ? checked : { ...row, unavailable: true }
+            })
+            group = { ...group, worktrees }
+            setScan({ source: fresh, group })
+          }
+          occupancyCache.set(repoId, { group, time: Date.now() })
+        }
+        void load()
+        return () => controller.abort()
+      }, [fresh, repoId])
 
       useEffect(() => {
         if (!selectedRepoId && repos.length) setSelectedRepoId(repos[0].id)
         else if (selectedRepoId && !repos.some(r => r.id === selectedRepoId)) setSelectedRepoId(repos[0]?.id ?? null)
       }, [repos, selectedRepoId])
 
-      const allOccupancy = Array.isArray(occupancy.value) ? occupancy.value : []
-      const activeGroup = allOccupancy.find(item => item.repoId === selectedRepoId) ?? allOccupancy[0] ?? null
+      const cached = occupancyCache.get(repoId)
+      const activeGroup = progress?.group ?? fresh ?? (cached?.group.path === current?.path ? cached?.group : null)
 
       const prune = async item => {
         const key = `${item.repoId}:${item.branch}`
@@ -1070,6 +1153,7 @@ window.__ModuleLoader__.load({
         setPruningKey(key)
         try {
           await callApi('pruneWorktree', { repoId: item.repoId, branch: item.branch })
+          occupancyCache.delete(item.repoId)
           setOccRev(v => v + 1)
           await onRefreshAll()
         } catch (err) {
@@ -1103,10 +1187,10 @@ window.__ModuleLoader__.load({
               h('h3', { className: 'pw-section-title' }, `${t('repositories')} (${repos.length})`),
               h('div', { className: 'pw-list' }, repos.map(repo => {
                 const referring = projects.filter(p => p.selections.some(s => s.repoId === repo.id)).map(p => p.name)
-                const group = allOccupancy.find(g => g.repoId === repo.id)
+                const group = repo.id === repoId ? activeGroup : occupancyCache.get(repo.id)?.group
                 const wtCount = group?.worktrees?.length ?? 0
                 const orphanCount = group?.worktrees?.filter(w => w.orphan).length ?? 0
-                const selected = repo.id === (activeGroup?.repoId ?? selectedRepoId)
+                const selected = repo.id === repoId
                 return h('div', {
                   key: repo.id,
                   className: 'pw-card pw-card-interactive',
@@ -1126,18 +1210,19 @@ window.__ModuleLoader__.load({
                 h('p', { className: 'pw-code', style: { margin: 0 } }, repo.path),
                 h('p', { className: 'pw-note' }, `${t('worktreeRoot')}: ${repo.worktreeRoot}`),
                 h('div', { className: 'pw-chips' },
-                  h('span', { className: 'pw-badge' }, `Worktrees: ${wtCount}`),
+                  h('span', { className: 'pw-badge' }, `Worktrees: ${group && !group.error ? wtCount : '—'}`),
                   orphanCount > 0 ? h('span', { className: 'pw-badge pw-badge-warn' }, `${t('worktreeOrphan')}: ${orphanCount}`) : null,
                   referring.length > 0 ? h('span', { className: 'pw-note' }, t('repoUsage', { projects: referring.join(t('projectNameSeparator')) })) : null))
               }))),
             h('section', { className: 'pw-section' },
               h('div', { className: 'pw-section-head' },
                 h('div', null,
-                  h('h3', { className: 'pw-section-title' }, `${t('branchOccupancy')}${activeGroup ? ` · ${activeGroup.repoName}` : ''}`),
+                  h('h3', { className: 'pw-section-title' }, `${t('branchOccupancy')} · ${current.name}`),
+                  !fresh && activeGroup ? h('p', { className: 'pw-note' }, `${t('occupancyUpdated')}: ${new Date(cached.time).toLocaleString()}`) : null,
                   h('p', { className: 'pw-note' }, t('branchOccupancyHint'))),
                 occupancy.loading ? h('span', { className: 'pw-note' }, t('loading')) : null),
               activeGroup?.error ? h(AlertBox, { text: activeGroup.error }) : null,
-              !activeGroup || !activeGroup.worktrees.length
+              !activeGroup || activeGroup.error ? null : !activeGroup.worktrees.length
                 ? h('p', { className: 'pw-empty' }, t('noWorktreesFound'))
                 : h('div', { className: 'pw-table-wrap' },
                   h('table', { className: 'pw-table' },
@@ -1153,7 +1238,9 @@ window.__ModuleLoader__.load({
                         h('td', null,
                           h('div', { style: { fontWeight: 620 } }, wt.branch),
                           h('div', { className: 'pw-code' }, wt.path)),
-                        h('td', null, h('span', { className: wt.dirty ? 'pw-badge pw-badge-warn' : 'pw-badge pw-badge-ok' }, t(wt.dirty ? 'worktreeDirty' : 'worktreeClean'))),
+                          h('td', null, wt.dirty == null
+                            ? (wt.unavailable || !fresh ? '—' : t('loading'))
+                            : h('span', { className: wt.dirty ? 'pw-badge pw-badge-warn' : 'pw-badge pw-badge-ok' }, t(wt.dirty ? 'worktreeDirty' : 'worktreeClean'))),
                         h('td', null, h(Badge, { t, status: wt.status })),
                         h('td', null, wt.referringProjects.length
                           ? h('div', { className: 'pw-chips' }, wt.referringProjects.map(p => h('span', { key: p.id, className: 'pw-chip' }, p.name)))
@@ -1161,11 +1248,84 @@ window.__ModuleLoader__.load({
                         h('td', null,
                           h('button', {
                             type: 'button', className: 'pw-btn pw-btn-sm pw-btn-danger',
-                            disabled: blocked || !wt.canPrune || pruningKey === pKey,
+                            disabled: blocked || !fresh || !wt.canPrune || pruningKey === pKey,
                             title: wt.canPrune ? undefined : blockReasonText(wt.pruneBlockedReason),
                             onClick: () => void prune(wt),
                           }, pruningKey === pKey ? t('pruning') : t('pruneWorktree'))))
                     })))))))
+    }
+
+    function routeDraft(slot, global = false) {
+      const preferredPlugin = (global ? slot.globalPreferredPlugin : slot.preferredPlugin) ?? ''
+      return {
+        enabled: slot.enabled, mode: global ? 'inherit' : slot.overrideMode ?? 'inherit', pluginMode: Boolean(preferredPlugin), preferredPlugin,
+        preferredSkills: (global ? slot.globalPreferredSkills : slot.preferredSkills) ?? [],
+        customNote: (global ? slot.globalCustomNote : slot.customNote) ?? '',
+      }
+    }
+
+    const routeFields = ({ preferredPlugin, preferredSkills, customNote }) => ({ preferredPlugin, preferredSkills, customNote })
+    const missingChoice = d => d.pluginMode ? !d.preferredPlugin : !d.preferredSkills.length
+
+    function routeOptions(data, draft, project) {
+      const plugin = data.plugins.find(p => p.name === draft.preferredPlugin)
+      const names = draft.pluginMode ? plugin?.skills ?? [] : [
+        ...data.skills.map(s => s.name), ...data.plugins.flatMap(p => p.skills ?? []),
+        ...(project ? data.projectSkills.map(s => s.name) : []),
+      ]
+      const skills = [...new Set(names)]
+      const missing = draft.preferredSkills.filter(s => !skills.includes(s))
+      if (draft.preferredPlugin && !plugin) missing.unshift(draft.preferredPlugin)
+      return { plugin, skills, missing }
+    }
+
+    function RoutePreview({ t, data, draft, project, invalid }) {
+      if (project && draft.mode === 'none') return h('span', { className: 'pw-note' }, t('overrideNone'))
+      const { plugin, missing } = routeOptions(data, draft, project && draft.mode === 'custom')
+      const disabled = draft.enabled === false && !(project && draft.mode === 'custom')
+      const matched = draft.preferredSkills.filter(s => !missing.includes(s))
+      const summary = draft.preferredSkills.length && !matched.length ? ''
+        : [plugin?.name, matched.join(', ')].filter(Boolean).join(' → ')
+      return h('div', { className: 'pw-field' },
+        invalid ? h('span', { className: 'pw-error-text' }, t(draft.pluginMode ? 'pluginFirst' : 'selectSkill'))
+          : h('span', { className: 'pw-code' }, disabled ? t('badgeDisabled') : summary || t('badgeFallback')),
+        missing.length ? h('span', { className: 'pw-banner-warn pw-code' }, `${t('unavailable')}: ${missing.join(', ')}`) : null,
+        !disabled && draft.customNote ? h('span', { className: 'pw-note pw-code' }, draft.customNote) : null)
+    }
+
+    function RouteTabs({ t, options, value, onChange, disabled }) {
+      return h('div', { className: 'pw-tabs pw-route-tabs' }, options.map(([key, label]) => h('button', {
+        type: 'button', key, className: 'pw-tab', 'aria-pressed': value === key, disabled,
+        onClick: () => { if (key !== value) onChange(key) },
+      }, t(label))))
+    }
+
+    function RouteEditor({ t, data, draft, project, update, disabled }) {
+      const id = useId()
+      const { pluginMode, preferredPlugin, preferredSkills } = draft
+      const { plugin, skills } = routeOptions(data, draft, project)
+      const choosePlugin = name => { if (name !== preferredPlugin) update({ preferredPlugin: name, preferredSkills: [] }) }
+      const toggleSkill = name => update({ preferredSkills: preferredSkills.includes(name) ? preferredSkills.filter(s => s !== name) : [...preferredSkills, name] })
+      return h('div', { className: 'pw-list' },
+        h(RouteTabs, { t, disabled, options: [[true, 'pluginMode'], [false, 'skillMode']], value: pluginMode,
+          onChange: mode => update({ pluginMode: mode, preferredPlugin: '', preferredSkills: [] }) }),
+        h('div', { className: 'pw-route-fields' },
+          pluginMode ? h(SearchPicker, {
+            t, id: `${id}-plugin`, label: t('preferredPluginLabel'), disabled, searchLabel: t('searchPlugins'),
+            options: data.plugins, selected: [preferredPlugin], onSelect: choosePlugin,
+          }) : null,
+          plugin && !skills.length && !preferredSkills.length ? h('p', { className: 'pw-note' }, t('pluginOnly')) : h(SearchPicker, {
+            t, key: preferredPlugin, id: `${id}-skills`, label: t(pluginMode ? 'pluginSkills' : 'preferredSkillsLabel'),
+            disabled: disabled || (pluginMode && !plugin), placeholder: pluginMode && !plugin ? t('pluginFirst') : undefined,
+            multiple: true, searchLabel: t('searchSkills'), selected: preferredSkills, options: skills.map(name => ({ name })), onSelect: toggleSkill,
+          })),
+        preferredSkills.length || (preferredPlugin && !plugin) ? h('div', { className: 'pw-chips' },
+          preferredPlugin && !plugin ? h('button', { type: 'button', className: 'pw-btn pw-btn-sm', disabled, onClick: () => choosePlugin('') }, `${t('remove')} ${preferredPlugin} ×`) : null,
+          preferredSkills.map(name => h('button', { type: 'button', key: name, disabled, className: 'pw-btn pw-btn-sm pw-branch-option',
+            'aria-label': `${t('remove')} ${name}`, onClick: () => toggleSkill(name) }, `${name} ×`))) : null,
+        h('details', null, h('summary', { className: 'pw-label' }, t('customNoteLabel')),
+          h('input', { className: 'pw-input', 'aria-label': t('customNoteLabel'), maxLength: 1000, disabled,
+            value: draft.customNote, onChange: e => update({ customNote: e.currentTarget.value }) })))
     }
 
     function EcosystemView({ t, blocked, onUpdated }) {
@@ -1177,19 +1337,13 @@ window.__ModuleLoader__.load({
       const [saveMsg, setSaveMsg] = useState('')
       const [saveErr, setSaveErr] = useState('')
 
-      useEffect(() => {
-        if (!status.value?.slots) return
-        const next = {}
-        for (const slot of status.value.slots) {
-          next[slot.id] = {
-            enabled: slot.enabled,
-            preferredPlugin: slot.preferredPlugin,
-            preferredSkillsText: (slot.preferredSkills ?? []).join(', '),
-            customNote: slot.customNote ?? '',
-          }
-        }
-        setDrafts(next)
-      }, [status.value])
+      const [selectedId, setSelectedId] = useState('')
+      const data = status.value
+      const selected = data?.slots.find(s => s.id === selectedId) ?? data?.slots[0]
+      const draftFor = slot => drafts[slot.id] ?? routeDraft(slot)
+      const draft = selected && draftFor(selected)
+      const invalid = slot => Boolean(drafts[slot.id]?.enabled && missingChoice(drafts[slot.id]))
+      const busy = blocked || saving || status.loading
 
       const redetect = () => { setForceRefresh(true); setRev(v => v + 1); setSaveMsg('') }
 
@@ -1199,17 +1353,12 @@ window.__ModuleLoader__.load({
         setSaveErr('')
         setSaveMsg('')
         try {
-          const slots = status.value.slots.map(slot => {
-            const d = drafts[slot.id] ?? {}
-            return {
-              id: slot.id,
-              enabled: d.enabled !== false,
-              preferredPlugin: d.preferredPlugin ?? slot.preferredPlugin,
-              preferredSkills: String(d.preferredSkillsText ?? '').split(',').map(s => s.trim()).filter(Boolean),
-              customNote: d.customNote ?? '',
-            }
+          const slots = data.slots.filter(slot => drafts[slot.id]).map(slot => {
+            const d = draftFor(slot)
+            return { id: slot.id, enabled: d.enabled, ...routeFields(d) }
           })
           await callApi('updateSkillRouting', { slots })
+          setDrafts({})
           setSaveMsg(t('savedRouting'))
           setForceRefresh(false)
           setRev(v => v + 1)
@@ -1221,7 +1370,10 @@ window.__ModuleLoader__.load({
         }
       }
 
-      const data = status.value
+      const update = patch => {
+        setDrafts(prev => ({ ...prev, [selected.id]: { ...draft, ...patch } }))
+        setSaveMsg('')
+      }
       const isZh = t('panel') === '项目'
       return h('div', { className: 'pw-list' },
         h('div', { className: 'pw-section-head' },
@@ -1229,8 +1381,8 @@ window.__ModuleLoader__.load({
             h('h2', { className: 'pw-section-title' }, t('ecosystemTitle')),
             h('p', { className: 'pw-note' }, t('ecosystemIntro'))),
           h('div', { className: 'pw-toolbar' },
-            h('button', { type: 'button', className: 'pw-btn', disabled: blocked || status.loading, onClick: redetect }, status.loading ? t('detecting') : t('redetect')),
-            h('button', { type: 'button', className: 'pw-btn pw-btn-primary', disabled: blocked || saving || !data, onClick: () => void save() }, saving ? t('saving') : t('saveRouting')))),
+            h('button', { type: 'button', className: 'pw-btn', disabled: busy, onClick: redetect }, status.loading ? t('detecting') : t('redetect')),
+            h('button', { type: 'button', className: 'pw-btn pw-btn-primary', disabled: busy || !data || data.slots.some(invalid), onClick: () => void save() }, saving ? t('saving') : t('saveRouting')))),
         h(AlertBox, { text: status.error || saveErr }),
         saveMsg ? h('div', { className: 'pw-banner-ok' }, saveMsg) : null,
         data ? h('div', { className: 'pw-kpi-strip' },
@@ -1238,6 +1390,25 @@ window.__ModuleLoader__.load({
           h('div', { className: 'pw-kpi' }, h('span', { className: 'pw-kpi-label' }, t('slotsFallback')), h('span', { className: 'pw-kpi-value' }, data.summary.fallbackCount)),
           h('div', { className: 'pw-kpi' }, h('span', { className: 'pw-kpi-label' }, t('slotsDisabled')), h('span', { className: 'pw-kpi-value' }, data.summary.disabledCount)),
           h('div', { className: 'pw-kpi' }, h('span', { className: 'pw-kpi-label' }, t('detectedPlugins')), h('span', { className: 'pw-kpi-value' }, data.plugins.length))) : null,
+        selected ? h('section', { className: 'pw-section pw-split' },
+          h('div', { className: 'pw-list' }, data.slots.map(slot => {
+            const d = draftFor(slot)
+            return h('button', { type: 'button', key: slot.id, className: 'pw-req-item',
+              'aria-current': selected.id === slot.id ? 'page' : undefined, onClick: () => setSelectedId(slot.id) },
+              h('strong', { className: 'pw-card-title' }, isZh ? slot.title : slot.titleEn),
+              h('span', { className: 'pw-note' }, t(!d.enabled ? 'badgeDisabled' : d.pluginMode ? 'pluginMode' : 'skillMode')),
+              invalid(slot) || routeOptions(data, d).missing.length ? h('span', { className: 'pw-badge pw-badge-warn' },
+                t(invalid(slot) ? (d.pluginMode ? 'pluginFirst' : 'selectSkill') : 'unavailable')) : null)
+          })),
+          h('div', { className: 'pw-card', key: selected.id },
+            h('div', { className: 'pw-row-between' },
+              h('h3', { className: 'pw-card-title' }, isZh ? selected.title : selected.titleEn),
+              h('label', { className: 'pw-label' }, h('input', { type: 'checkbox', checked: draft.enabled, disabled: busy,
+                onChange: e => update({ enabled: e.currentTarget.checked }) }), t('slotEnabled'))),
+            h('p', { className: 'pw-note' }, isZh ? selected.description : selected.descriptionEn),
+            h(RouteEditor, { t, data, draft, update, disabled: busy }),
+            h('strong', { className: 'pw-label' }, t('effectiveRoute')),
+            h(RoutePreview, { t, data, draft, invalid: invalid(selected) }))) : h('p', { className: 'pw-empty' }, t('loading')),
         data ? h('section', { className: 'pw-section' },
           h('div', { className: 'pw-section-head' },
             h('h3', { className: 'pw-section-title' }, t('detectedPlugins')),
@@ -1249,33 +1420,7 @@ window.__ModuleLoader__.load({
               plugin.source ? h('span', { className: 'pw-badge' }, plugin.source) : null,
               plugin.skills?.length ? h('span', { className: 'pw-badge pw-badge-ok' }, `${plugin.skills.length} skills`) : null)))
             : h('p', { className: 'pw-empty' }, t('noDetectedPlugins')),
-          data.scannedDirs?.length ? h('p', { className: 'pw-hint' }, `${t('scannedRoot')}: ${data.scannedDirs.join(' · ')}`) : null) : null,
-        data ? h('div', { className: 'pw-grid-cards' }, data.slots.map(slot => {
-          const d = drafts[slot.id] ?? { enabled: slot.enabled, preferredPlugin: slot.preferredPlugin, preferredSkillsText: slot.preferredSkills.join(', '), customNote: slot.customNote }
-          const updateDraft = patch => setDrafts(prev => ({ ...prev, [slot.id]: { ...(prev[slot.id] ?? d), ...patch } }))
-          const badgeClass = slot.activeMode === 'ecosystem' ? 'pw-badge pw-badge-ok' : slot.activeMode === 'disabled' ? 'pw-badge' : 'pw-badge pw-badge-warn'
-          const badgeLabel = slot.activeMode === 'ecosystem' ? t('badgeEcosystem') : slot.activeMode === 'disabled' ? t('badgeDisabled') : t('badgeFallback')
-          return h('div', { key: slot.id, className: 'pw-card' },
-            h('div', { className: 'pw-card-head' },
-              h('div', null,
-                h('h3', { className: 'pw-card-title' }, isZh ? slot.title : slot.titleEn),
-                h('p', { className: 'pw-note' }, isZh ? slot.description : slot.descriptionEn)),
-              h('span', { className: badgeClass }, badgeLabel)),
-            h('label', { style: { display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 12 } },
-              h('input', { type: 'checkbox', checked: d.enabled !== false, onChange: e => updateDraft({ enabled: e.currentTarget.checked }) }),
-              t('slotEnabled')),
-            h(Field, { id: `eco-plugin-${slot.id}`, label: t('preferredPluginLabel') },
-              h('input', { id: `eco-plugin-${slot.id}`, className: 'pw-input', value: d.preferredPlugin ?? '', onChange: e => updateDraft({ preferredPlugin: e.currentTarget.value }) })),
-            h(Field, { id: `eco-skills-${slot.id}`, label: t('preferredSkillsLabel') },
-              h('input', { id: `eco-skills-${slot.id}`, className: 'pw-input', value: d.preferredSkillsText ?? '', onChange: e => updateDraft({ preferredSkillsText: e.currentTarget.value }) })),
-            h(Field, { id: `eco-note-${slot.id}`, label: t('customNoteLabel') },
-              h('input', { id: `eco-note-${slot.id}`, className: 'pw-input', value: d.customNote ?? '', onChange: e => updateDraft({ customNote: e.currentTarget.value }) })),
-            slot.matchedSkills.length || slot.matchedTools.length
-              ? h('div', { className: 'pw-chips' },
-                ...slot.matchedSkills.map(s => h('span', { key: `s:${s}`, className: 'pw-badge pw-badge-ok' }, `skill: ${s}`)),
-                ...slot.matchedTools.map(tool => h('span', { key: `t:${tool}`, className: 'pw-badge pw-badge-pending' }, `tool: ${tool}`)))
-              : h('p', { className: 'pw-hint' }, slot.fallbackInstruction))
-        })) : h('p', { className: 'pw-empty' }, t('loading')))
+          data.scannedDirs?.length ? h('p', { className: 'pw-hint' }, `${t('scannedRoot')}: ${data.scannedDirs.join(' · ')}`) : null) : null)
     }
 
     function AuditReportPanel({ t, projectId, requirementId, sessionId, blocked, openSession, onRefreshDocs }) {
@@ -1304,7 +1449,8 @@ window.__ModuleLoader__.load({
       const [agentsErr, setAgentsErr] = useState('')
       const agentsData = useApiRead('projectAgentsMd', { projectId: project.id, mode: 'read' }, agentsRev, true)
 
-      const eco = useApiRead('ecosystemStatus', { projectId: project.id, refresh: false }, ecoRev, true)
+      const [scanRev, setScanRev] = useState(0)
+      const eco = useApiRead('ecosystemStatus', { projectId: project.id, refresh: scanRev > 0 }, `${ecoRev}:${scanRev}`)
       const [overrideDrafts, setOverrideDrafts] = useState({})
       const [savingOverrides, setSavingOverrides] = useState(false)
       const [overrideMsg, setOverrideMsg] = useState('')
@@ -1321,14 +1467,9 @@ window.__ModuleLoader__.load({
         }
       }, [agentsData.value, agentsDirty])
 
-      useEffect(() => {
-        if (!eco.value?.slots) return
-        const next = {}
-        for (const slot of eco.value.slots) {
-          next[slot.id] = { mode: slot.overrideMode ?? 'inherit', customNote: slot.overridden ? (slot.customNote ?? '') : '' }
-        }
-        setOverrideDrafts(next)
-      }, [eco.value])
+      const overrideFor = slot => overrideDrafts[slot.id] ?? routeDraft(slot)
+      const invalidOverride = slot => overrideFor(slot).mode === 'custom' && missingChoice(overrideFor(slot))
+      const routingBusy = blocked || savingOverrides || eco.loading
 
       const initTemplate = () => {
         const repoLines = project.selections.map(s => `- \`repos/${s.mountName}\` (${s.repoName} @ ${s.branch})`).join('\n')
@@ -1359,12 +1500,13 @@ window.__ModuleLoader__.load({
         setOverrideErr('')
         setOverrideMsg('')
         try {
-          const slots = eco.value.slots.map(slot => ({
-            slotId: slot.id,
-            mode: overrideDrafts[slot.id]?.mode ?? 'inherit',
-            customNote: overrideDrafts[slot.id]?.customNote ?? '',
-          }))
+          const slots = eco.value.slots.map(slot => {
+            const d = overrideFor(slot)
+            return { slotId: slot.id, mode: d.mode, ...(d.mode === 'custom' ? routeFields(d) : {}) }
+          })
           await callApi('updateProjectSkillOverrides', { projectId: project.id, slots })
+          setOverrideDrafts({})
+          setScanRev(0)
           setOverrideMsg(t('overridesSaved'))
           onEcoUpdated?.()
           if (previewOpen) setPreviewRev(v => v + 1)
@@ -1398,38 +1540,30 @@ window.__ModuleLoader__.load({
             h('div', null,
               h('h3', { className: 'pw-section-title' }, t('projectOverridesTitle')),
               h('p', { className: 'pw-note' }, t('projectOverridesHint'))),
-            h('button', { type: 'button', className: 'pw-btn pw-btn-primary pw-btn-sm', disabled: blocked || savingOverrides || !eco.value, onClick: () => void saveOverrides() }, savingOverrides ? t('saving') : t('saveOverrides'))),
+            h('div', { className: 'pw-toolbar' },
+              h('button', { type: 'button', className: 'pw-btn pw-btn-sm', disabled: routingBusy,
+                onClick: () => { setScanRev(v => v + 1); setOverrideMsg('') } }, eco.loading ? t('detecting') : t('redetect')),
+              h('button', { type: 'button', className: 'pw-btn pw-btn-primary pw-btn-sm', disabled: routingBusy || !eco.value || eco.value.slots.some(invalidOverride), onClick: () => void saveOverrides() }, savingOverrides ? t('saving') : t('saveOverrides')))),
           h(AlertBox, { text: eco.error || overrideErr }),
           overrideMsg ? h('div', { className: 'pw-banner-ok' }, overrideMsg) : null,
-          eco.value ? h('div', { className: 'pw-table-wrap' },
-            h('table', { className: 'pw-table' },
-              h('thead', null, h('tr', null,
-                h('th', null, t('ecosystemTitle')),
-                h('th', null, t('preferredPluginLabel')),
-                h('th', null, t('colSyncState')),
-                h('th', null, t('projectOverridesTitle')))),
-              h('tbody', null, eco.value.slots.map(slot => {
-                const draft = overrideDrafts[slot.id] ?? { mode: 'inherit', customNote: '' }
-                const badgeClass = slot.activeMode === 'ecosystem' ? 'pw-badge pw-badge-ok' : slot.activeMode === 'disabled' ? 'pw-badge' : 'pw-badge pw-badge-warn'
-                const badgeText = slot.activeMode === 'ecosystem' ? t('badgeEcosystem') : slot.activeMode === 'disabled' ? t('badgeDisabled') : t('badgeFallback')
-                return h('tr', { key: slot.id },
-                  h('td', null, h('strong', null, isZh ? slot.title : slot.titleEn)),
-                  h('td', null, h('span', { className: 'pw-code' }, slot.preferredPlugin || '—')),
-                  h('td', null, h('span', { className: badgeClass }, badgeText)),
-                  h('td', null,
-                    h('select', {
-                      className: 'pw-select', value: draft.mode,
-                      onChange: e => {
-                        const mode = e.currentTarget.value
-                        setOverrideDrafts(prev => ({ ...prev, [slot.id]: { ...(prev[slot.id] ?? draft), mode } }))
-                        setOverrideMsg('')
-                      },
-                    },
-                    h('option', { value: 'inherit' }, t('overrideInherit')),
-                    h('option', { value: 'preferred' }, t('overridePreferred')),
-                    h('option', { value: 'fallback' }, t('overrideFallback')),
-                    h('option', { value: 'disabled' }, t('overrideDisabled')))))
-              })))) : h('p', { className: 'pw-empty' }, t('loading'))),
+          eco.value ? h('div', null,
+            h('div', { className: 'pw-route-row pw-route-head pw-label' },
+              h('span', null, t('taskScene')), h('span', null, t('projectPolicy')), h('span', null, t('effectiveRoute'))),
+            eco.value.slots.map(slot => {
+              const draft = overrideFor(slot)
+              const update = patch => {
+                setOverrideDrafts(prev => ({ ...prev, [slot.id]: { ...draft, ...patch } }))
+                setOverrideMsg('')
+              }
+              const effective = draft.mode === 'inherit' ? routeDraft(slot, true) : draft
+              return h('div', { className: 'pw-route-row', key: slot.id },
+                h('strong', null, isZh ? slot.title : slot.titleEn),
+                h(RouteTabs, { t, disabled: routingBusy, options: [['inherit', 'overrideInherit'], ['custom', 'overrideCustom'], ['none', 'overrideNone']],
+                  value: draft.mode, onChange: mode => update({ mode }) }),
+                h(RoutePreview, { t, data: eco.value, draft: effective, project: true, invalid: invalidOverride(slot) }),
+                draft.mode === 'custom' ? h('div', { className: 'pw-card' },
+                  h(RouteEditor, { t, data: eco.value, draft, project: true, update, disabled: routingBusy })) : null)
+            })) : h('p', { className: 'pw-empty' }, t('loading'))),
         h('section', { className: 'pw-section' },
           h('div', { className: 'pw-section-head' },
             h('h3', { className: 'pw-section-title' }, t('promptPreviewTitle')),
@@ -1630,7 +1764,9 @@ window.__ModuleLoader__.load({
                   h('h3', { className: 'pw-section-title' }, detail.value ? `${detail.value.id} · ${detail.value.title}` : activeReqId),
                   diagramSlot ? h('div', { className: 'pw-chips', style: { marginTop: 4 } },
                     h('span', { className: diagramSlot.activeMode === 'ecosystem' ? 'pw-badge pw-badge-ok' : 'pw-badge' },
-                      `${t('diagramEngineLabel')}: ${diagramSlot.activeMode === 'ecosystem' ? (diagramSlot.detectedPlugin?.name || diagramSlot.preferredPlugin) : t('badgeFallback')}`)) : null),
+                      `${t('diagramEngineLabel')}: ${diagramSlot.activeMode === 'ecosystem'
+                        ? diagramSlot.preferredPlugin || diagramSlot.matchedSkills.join(', ')
+                        : t(diagramSlot.activeMode === 'none' ? 'overrideNone' : diagramSlot.activeMode === 'disabled' ? 'badgeDisabled' : 'badgeFallback')}`)) : null),
                 h('div', { className: 'pw-toolbar' },
                   h('button', { type: 'button', className: 'pw-btn pw-btn-primary pw-btn-sm', disabled: blocked || !project.workspaceId || !detail.value, title: project.workspaceId ? undefined : t('workspaceMissing'), onClick: () => startReqSession('linked') }, t(writing === 'linked' ? 'openingRequirementSession' : 'newRequirementSession')),
                   h('button', { type: 'button', className: 'pw-btn pw-btn-sm', disabled: blocked || !project.workspaceId || !detail.value, title: project.workspaceId ? undefined : t('workspaceMissing'), onClick: () => startReqSession('audit') }, t(writing === 'audit' ? 'startingRequirementAudit' : 'startRequirementAudit')),
