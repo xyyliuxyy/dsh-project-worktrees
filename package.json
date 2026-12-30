@@ -2,7 +2,7 @@
   "name": "dsh-project-worktrees",
   "version": "0.8.0",
   "engines": {
-    "dsh": "^0.3.0-rc.4"
+    "dsh": ">=0.3.0-rc"
   },
   "repository": {
     "type": "git",
